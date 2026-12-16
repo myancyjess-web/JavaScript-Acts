@@ -271,6 +271,31 @@ class ToDoList {
     return this.deleteTask(id);
   }
 
+  // Count tasks — total, by status, and by priority
+  countTasks() {
+    const total     = this.tasks.length;
+    const completed = this.tasks.filter((t) =>  t.completed).length;
+    const pending   = this.tasks.filter((t) => !t.completed).length;
+    const high      = this.tasks.filter((t) => t.priority === "high").length;
+    const normal    = this.tasks.filter((t) => t.priority === "normal").length;
+    const low       = this.tasks.filter((t) => t.priority === "low").length;
+
+    console.log("\n┌─────────────────────────────────────────┐");
+    console.log("│            🔢 TASK COUNTER                │");
+    console.log("├─────────────────────────────────────────┤");
+    console.log(`│  Total Tasks     : ${String(total).padEnd(21)}│`);
+    console.log("├─────────────────────────────────────────┤");
+    console.log(`│  ✔ Completed     : ${String(completed).padEnd(21)}│`);
+    console.log(`│  ○ Pending       : ${String(pending).padEnd(21)}│`);
+    console.log("├─────────────────────────────────────────┤");
+    console.log(`│  🔴 High Priority : ${String(high).padEnd(21)}│`);
+    console.log(`│  🟡 Normal        : ${String(normal).padEnd(21)}│`);
+    console.log(`│  🟢 Low Priority  : ${String(low).padEnd(21)}│`);
+    console.log("└─────────────────────────────────────────┘\n");
+
+    return { total, completed, pending, high, normal, low };
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -564,3 +589,25 @@ myList.clearCompleted();
 
 // Final list after cleanup
 myList.showAll();
+
+// =============================================
+//        TASK COUNTER DEMO
+// =============================================
+
+console.log("🔢 Task Counter...\n");
+
+// Count at the start (after all previous operations)
+myList.countTasks();
+
+// Add a few more tasks and count again
+myList.addTask(myList.createTask("Deploy app",      "Push to production server", "high"));
+myList.addTask(myList.createTask("Write tests",     "Unit tests for login flow",  "normal"));
+myList.addTask(myList.createTask("Update README",   "Add setup instructions",     "low"));
+
+console.log("\nAfter adding 3 more tasks:");
+myList.countTasks();
+
+// Complete one and count again
+myList.completeTask(myList.tasks[myList.tasks.length - 3].id);
+console.log("After completing one task:");
+myList.countTasks();
