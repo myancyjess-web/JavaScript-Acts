@@ -497,6 +497,42 @@ class ToDoList {
     console.log("╚══════════════════════════════════════════╝\n");
   }
 
+  // Search tasks by keyword — matches title, description, or category
+  searchTask(keyword) {
+    if (!keyword || keyword.trim() === "") {
+      console.log("❌ Please provide a search keyword.");
+      return [];
+    }
+
+    const query   = keyword.trim().toLowerCase();
+    const results = this.tasks.filter((t) =>
+      t.title.toLowerCase().includes(query)       ||
+      (t.description  && t.description.toLowerCase().includes(query))  ||
+      (t.category     && t.category.toLowerCase().includes(query))
+    );
+
+    console.log(`\n🔎 Search results for: "${keyword}"`);
+    console.log("─".repeat(43));
+
+    if (results.length === 0) {
+      console.log("  No tasks matched your search.");
+    } else {
+      results.forEach((t) => {
+        const status   = t.completed ? "✔ Done  " : "○ Pending";
+        const badge    = t.priority === "high" ? "🔴" : t.priority === "low" ? "🟢" : "🟡";
+        const category = t.category || "Uncategorized";
+        console.log(`  [${t.id}] ${badge} ${status} — ${t.title}`);
+        console.log(`       📄 ${t.description}`);
+        console.log(`       🏷️  ${category}  |  Created: ${t.createdAt}`);
+      });
+    }
+
+    console.log("─".repeat(43));
+    console.log(`  ${results.length} result(s) found.\n`);
+
+    return results;
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -889,3 +925,24 @@ myList.showByCategory();
 myList.setCategory(6, "Personal");
 console.log("After updating category for task 6:");
 myList.showByCategory();
+
+// =============================================
+//        TASK SEARCH DEMO
+// =============================================
+
+console.log("🔎 Testing task search...\n");
+
+// Search by title keyword
+myList.searchTask("app");
+
+// Search by description keyword
+myList.searchTask("test");
+
+// Search by category
+myList.searchTask("work");
+
+// Search with no match
+myList.searchTask("vacation");
+
+// Search with empty string (should error)
+myList.searchTask("");
