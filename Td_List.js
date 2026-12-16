@@ -1,20 +1,83 @@
 class ToDoList {
   constructor() {
-    this.tasks = [];
+    this.tasks  = [];
     this.nextId = 1;
+  }
+
+  // ── Central input validator ───────────────────────────────────────────────
+  // Validates a task data object and returns { valid: bool, errors: string[] }
+  validateInput(data) {
+    const errors          = [];
+    const validPriorities = ["low", "normal", "high"];
+    const validStatuses   = ["completed", "pending"];
+
+    // title
+    if ("title" in data) {
+      if (typeof data.title !== "string" || data.title.trim() === "") {
+        errors.push("title: must be a non-empty string.");
+      } else if (data.title.trim().length > 100) {
+        errors.push("title: must be 100 characters or fewer.");
+      }
+    }
+
+    // description
+    if ("description" in data) {
+      if (typeof data.description !== "string") {
+        errors.push("description: must be a string.");
+      } else if (data.description.trim().length > 300) {
+        errors.push("description: must be 300 characters or fewer.");
+      }
+    }
+
+    // priority
+    if ("priority" in data) {
+      if (!validPriorities.includes(data.priority)) {
+        errors.push(`priority: "${data.priority}" is invalid. Use low, normal, or high.`);
+      }
+    }
+
+    // category
+    if ("category" in data) {
+      if (typeof data.category !== "string" || data.category.trim() === "") {
+        errors.push("category: must be a non-empty string.");
+      } else if (data.category.trim().length > 50) {
+        errors.push("category: must be 50 characters or fewer.");
+      }
+    }
+
+    // status (for setStatus calls)
+    if ("status" in data) {
+      if (!validStatuses.includes(data.status)) {
+        errors.push(`status: "${data.status}" is invalid. Use completed or pending.`);
+      }
+    }
+
+    // id (for lookup calls)
+    if ("id" in data) {
+      if (!Number.isInteger(data.id) || data.id < 1) {
+        errors.push("id: must be a positive integer.");
+      }
+    }
+
+    const valid = errors.length === 0;
+
+    if (!valid) {
+      console.log(`\n⛔ Validation failed (${errors.length} error${errors.length > 1 ? "s" : ""}):`);
+      errors.forEach((e) => console.log(`   ❌ ${e}`));
+    }
+
+    return { valid, errors };
   }
 
   // Create and return a fully detailed task object (does NOT add it to the list yet)
   createTask(title, description = "No description", priority = "normal") {
+    const { valid } = this.validateInput({ title, description, priority });
+    if (!valid) return null;
+
+    // Sanitise priority fallback (validateInput already caught truly invalid ones)
     const validPriorities = ["low", "normal", "high"];
-    if (!title || title.trim() === "") {
-      console.log("❌ Cannot create task: title is required.");
-      return null;
-    }
-    if (!validPriorities.includes(priority)) {
-      console.log(`⚠️  Invalid priority "${priority}". Using "normal" instead.`);
-      priority = "normal";
-    }
+    if (!validPriorities.includes(priority)) priority = "normal";
+
     const task = {
       id: this.nextId++,
       title: title.trim(),
@@ -31,7 +94,9 @@ class ToDoList {
   addTask(input) {
     let task;
     if (typeof input === "string") {
-      // Plain title shortcut
+      // Run validation before building the object
+      const { valid } = this.validateInput({ title: input });
+      if (!valid) return;
       task = {
         id: this.nextId++,
         title: input.trim(),
@@ -1190,3 +1255,45 @@ myList.sortTasks("date", "desc");
 
 // Invalid sort field
 myList.sortTasks("deadline");
+
+// =============================================
+//        INPUT VALIDATION DEMO
+// =============================================
+
+console.log("⛔ Testing input validation...\n");
+
+// Valid input — should pass
+console.log("✅ Valid inputs:");
+myList.validateInput({ title: "Buy milk", description: "Whole milk", priority: "low", category: "Groceries" });
+
+// Missing / empty title
+console.log("\n❌ Empty title:");
+myList.validateInput({ title: "" });
+
+// Title too long (101 chars)
+console.log("\n❌ Title too long:");
+myList.validateInput({ title: "A".repeat(101) });
+
+// Invalid priority
+console.log("\n❌ Invalid priority:");
+myList.validateInput({ title: "Test task", priority: "critical" });
+
+// Invalid status
+console.log("\n❌ Invalid status:");
+myList.validateInput({ status: "done" });
+
+// Invalid id
+console.log("\n❌ Invalid id:");
+myList.validateInput({ id: -5 });
+
+// Multiple errors at once
+console.log("\n❌ Multiple errors:");
+myList.validateInput({ title: "", priority: "urgent", category: "", id: 0 });
+
+// createTask blocked by validation
+console.log("\n❌ createTask with bad input:");
+myList.createTask("", "Some desc", "mega");
+
+// addTask blocked by validation
+console.log("\n❌ addTask with empty string:");
+myList.addTask("");
