@@ -1,7 +1,3 @@
-// =============================================
-//        Simple To-Do List in JavaScript
-// =============================================
-
 class ToDoList {
   constructor() {
     this.tasks = [];
@@ -85,18 +81,27 @@ class ToDoList {
   }
 }
 
+//               TASK ARRAY
+
+const taskArray = [
+  "Buy groceries",
+  "Study JavaScript",
+  "Go for a walk",
+  "Read a book",
+  "Clean the house",
+  "Watch a tutorial",
+  "Call a friend",
+];
+
 // =============================================
 //               DEMO / EXAMPLE
 // =============================================
 
 const myList = new ToDoList();
 
-// Adding tasks
-myList.addTask("Buy groceries");
-myList.addTask("Study JavaScript");
-myList.addTask("Go for a walk");
-myList.addTask("Read a book");
-myList.addTask("Clean the house");
+// Load all tasks from the array
+console.log("📋 Loading tasks from task array...\n");
+taskArray.forEach((title) => myList.addTask(title));
 
 // Show all tasks
 myList.showAll();
@@ -104,6 +109,7 @@ myList.showAll();
 // Complete some tasks
 myList.completeTask(1);
 myList.completeTask(3);
+myList.completeTask(6);
 
 // Show pending and completed separately
 myList.showPending();

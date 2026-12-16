@@ -1,4 +1,3 @@
-// Calculator that accepts user input
 const readline = require("readline");
 
 const rl = readline.createInterface({
