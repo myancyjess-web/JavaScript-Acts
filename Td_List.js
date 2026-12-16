@@ -296,6 +296,37 @@ class ToDoList {
     return { total, completed, pending, high, normal, low };
   }
 
+  // Count and display only pending tasks
+  pendingCount() {
+    const pending = this.tasks.filter((t) => !t.completed);
+    const total   = this.tasks.length;
+    const pct     = total > 0 ? Math.round((pending.length / total) * 100) : 0;
+
+    console.log("\n┌─────────────────────────────────────────┐");
+    console.log("│          🕐 PENDING TASK COUNTER          │");
+    console.log("├─────────────────────────────────────────┤");
+    console.log(`│  Pending Tasks  : ${String(pending.length).padEnd(22)}│`);
+    console.log(`│  Total Tasks    : ${String(total).padEnd(22)}│`);
+    console.log(`│  % of Total     : ${String(pct + "%").padEnd(22)}│`);
+    console.log("├─────────────────────────────────────────┤");
+
+    if (pending.length === 0) {
+      console.log("│  🎊 All tasks are completed!              │");
+    } else {
+      pending.forEach((t) => {
+        const badge = t.priority === "high"   ? "🔴"
+                    : t.priority === "low"    ? "🟢"
+                    : "🟡";
+        const line  = `${badge} [${t.id}] ${t.title}`.slice(0, 40).padEnd(40);
+        console.log(`│  ${line} │`);
+      });
+    }
+
+    console.log("└─────────────────────────────────────────┘\n");
+
+    return pending.length;
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -611,3 +642,17 @@ myList.countTasks();
 myList.completeTask(myList.tasks[myList.tasks.length - 3].id);
 console.log("After completing one task:");
 myList.countTasks();
+
+// =============================================
+//      PENDING TASK COUNTER DEMO
+// =============================================
+
+console.log("🕐 Pending Task Counter...\n");
+
+// Show all pending tasks with priority badges
+myList.pendingCount();
+
+// Complete a task and recheck
+myList.completeTask(myList.tasks.find((t) => !t.completed).id);
+console.log("After completing one more task:");
+myList.pendingCount();
