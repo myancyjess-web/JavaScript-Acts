@@ -638,6 +638,74 @@ class ToDoList {
     console.log(`└─────────────────────────────────────────┘\n`);
   }
 
+  // Sort tasks by a given field and display the result
+  // sortBy: "title" | "priority" | "status" | "category" | "date"
+  // order:  "asc" | "desc"
+  sortTasks(sortBy = "date", order = "asc") {
+    const validFields = ["title", "priority", "status", "category", "date"];
+    if (!validFields.includes(sortBy)) {
+      console.log(`❌ Invalid sort field "${sortBy}". Use: ${validFields.join(", ")}.`);
+      return;
+    }
+
+    const priorityRank = { high: 1, normal: 2, low: 3 };
+
+    const sorted = [...this.tasks].sort((a, b) => {
+      let valA, valB;
+
+      switch (sortBy) {
+        case "title":
+          valA = a.title.toLowerCase();
+          valB = b.title.toLowerCase();
+          break;
+        case "priority":
+          valA = priorityRank[a.priority] ?? 2;
+          valB = priorityRank[b.priority] ?? 2;
+          break;
+        case "status":
+          // completed (true=1) vs pending (false=0)
+          valA = a.completed ? 1 : 0;
+          valB = b.completed ? 1 : 0;
+          break;
+        case "category":
+          valA = (a.category || "Uncategorized").toLowerCase();
+          valB = (b.category || "Uncategorized").toLowerCase();
+          break;
+        case "date":
+        default:
+          valA = new Date(a.createdAt);
+          valB = new Date(b.createdAt);
+          break;
+      }
+
+      if (valA < valB) return order === "asc" ? -1 :  1;
+      if (valA > valB) return order === "asc" ?  1 : -1;
+      return 0;
+    });
+
+    const sortLabel = `${sortBy.toUpperCase()} (${order === "asc" ? "A→Z / Low→High" : "Z→A / High→Low"})`;
+
+    console.log(`\n╔══════════════════════════════════════════╗`);
+    console.log(`║          🔀 SORTED TASKS                  ║`);
+    console.log(`║  By: ${sortLabel.slice(0, 37).padEnd(37)}║`);
+    console.log(`╠══════════════════════════════════════════╣`);
+
+    sorted.forEach((t, i) => {
+      const num      = `${i + 1}.`.padEnd(3);
+      const status   = t.completed ? "✔" : "○";
+      const badge    = t.priority === "high" ? "🔴" : t.priority === "low" ? "🟢" : "🟡";
+      const category = (t.category || "Uncategorized").slice(0, 12).padEnd(12);
+      const title    = t.title.slice(0, 20).padEnd(20);
+      console.log(`║  ${num} ${badge} ${status} ${title} [${category}] ║`);
+    });
+
+    console.log(`╠══════════════════════════════════════════╣`);
+    console.log(`║  Total: ${sorted.length}`.padEnd(43) + `║`);
+    console.log(`╚══════════════════════════════════════════╝\n`);
+
+    return sorted;
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -1098,3 +1166,27 @@ myList.showCreationDates();
 
 // Show newest first
 myList.showCreationDates("desc");
+
+// =============================================
+//        TASK SORTING DEMO
+// =============================================
+
+console.log("🔀 Testing task sorting...\n");
+
+// Sort by title A→Z
+myList.sortTasks("title", "asc");
+
+// Sort by priority (high → normal → low)
+myList.sortTasks("priority", "asc");
+
+// Sort by status (pending first)
+myList.sortTasks("status", "asc");
+
+// Sort by category A→Z
+myList.sortTasks("category", "asc");
+
+// Sort by date newest first
+myList.sortTasks("date", "desc");
+
+// Invalid sort field
+myList.sortTasks("deadline");
