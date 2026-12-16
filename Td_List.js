@@ -115,6 +115,35 @@ class ToDoList {
     console.log("=================================\n");
   }
 
+  // Identify a task by ID — prints a full profile card for that task
+  identifyTask(id) {
+    const task = this.tasks.find((t) => t.id === id);
+
+    if (!task) {
+      console.log(`\n❌ No task found with ID: ${id}`);
+      return null;
+    }
+
+    const status   = task.completed ? "✔ Completed" : "○ Pending";
+    const priority = (task.priority || "normal").toUpperCase();
+    const badge    = priority === "HIGH"   ? "🔴"
+                   : priority === "NORMAL" ? "🟡"
+                   : "🟢"; // LOW
+
+    console.log("\n┌─────────────────────────────────────────┐");
+    console.log("│           🔍 TASK IDENTIFICATION          │");
+    console.log("├─────────────────────────────────────────┤");
+    console.log(`│  ID       : ${String(task.id).padEnd(29)}│`);
+    console.log(`│  Title    : ${task.title.slice(0, 29).padEnd(29)}│`);
+    console.log(`│  Status   : ${status.padEnd(29)}│`);
+    console.log(`│  Priority : ${badge} ${priority.padEnd(27)}│`);
+    console.log(`│  Desc     : ${(task.description || "No description").slice(0, 29).padEnd(29)}│`);
+    console.log(`│  Created  : ${task.createdAt.slice(0, 29).padEnd(29)}│`);
+    console.log("└─────────────────────────────────────────┘\n");
+
+    return task;
+  }
+
   // Display a detailed summary of all tasks
   display() {
     const total     = this.tasks.length;
@@ -210,3 +239,14 @@ if (task5) myList.addTask(task5); // priority was corrected to "normal"
 
 // Display updated list
 myList.display();
+
+// =============================================
+//      TASK IDENTIFICATION DEMO
+// =============================================
+
+console.log("🔍 Identifying tasks by ID...");
+
+myList.identifyTask(1);   // completed task
+myList.identifyTask(8);   // high priority task
+myList.identifyTask(10);  // low priority task
+myList.identifyTask(99);  // non-existent task
