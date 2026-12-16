@@ -62,6 +62,97 @@ class ToDoList {
     console.log(`🎉 Task completed: [${task.id}] "${task.title}"`);
   }
 
+  // Set completion status of a task — "completed" or "pending"
+  setStatus(id, status) {
+    const validStatuses = ["completed", "pending"];
+    if (!validStatuses.includes(status)) {
+      console.log(`❌ Invalid status "${status}". Use "completed" or "pending".`);
+      return;
+    }
+
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return;
+    }
+
+    const wasCompleted = task.completed;
+    const isNowCompleted = status === "completed";
+
+    if (wasCompleted === isNowCompleted) {
+      console.log(`⚠️  Task [${task.id}] "${task.title}" is already ${status}.`);
+      return;
+    }
+
+    task.completed = isNowCompleted;
+    task.completedAt = isNowCompleted ? new Date().toLocaleString() : null;
+
+    const icon = isNowCompleted ? "✅" : "🔄";
+    console.log(`${icon} Status changed for [${task.id}] "${task.title}"`);
+    console.log(`   Before : ${wasCompleted ? "✔ Completed" : "○ Pending"}`);
+    console.log(`   After  : ${isNowCompleted ? "✔ Completed" : "○ Pending"}`);
+    if (isNowCompleted) console.log(`   Completed at: ${task.completedAt}`);
+  }
+
+  // Get and print the completion status of a specific task
+  getStatus(id) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return null;
+    }
+
+    const status     = task.completed ? "✔ Completed" : "○ Pending";
+    const icon       = task.completed ? "✅" : "🕐";
+    const completedAt = task.completed && task.completedAt
+      ? `Completed at : ${task.completedAt}`
+      : "Not yet completed";
+
+    console.log(`\n${icon} Status Report for Task [${task.id}]`);
+    console.log(`   Title       : ${task.title}`);
+    console.log(`   Status      : ${status}`);
+    console.log(`   ${completedAt}`);
+    console.log(`   Created at  : ${task.createdAt}`);
+
+    return task.completed;
+  }
+
+  // Print a full completion summary for all tasks
+  statusSummary() {
+    const total     = this.tasks.length;
+    const done      = this.tasks.filter((t) =>  t.completed);
+    const pending   = this.tasks.filter((t) => !t.completed);
+    const pct       = total > 0 ? Math.round((done.length / total) * 100) : 0;
+    const bar       = "█".repeat(Math.round(pct / 5)) + "░".repeat(20 - Math.round(pct / 5));
+
+    console.log("\n╔══════════════════════════════════════════╗");
+    console.log("║         📊 COMPLETION STATUS SUMMARY      ║");
+    console.log("╠══════════════════════════════════════════╣");
+    console.log(`║  Total Tasks  : ${String(total).padEnd(25)}║`);
+    console.log(`║  ✔ Completed  : ${String(done.length).padEnd(25)}║`);
+    console.log(`║  ○ Pending    : ${String(pending.length).padEnd(25)}║`);
+    console.log(`║  Progress     : ${String(pct + "%").padEnd(25)}║`);
+    console.log(`║  [${bar}] ${pct}%`.padEnd(43) + "║");
+    console.log("╠══════════════════════════════════════════╣");
+
+    if (done.length > 0) {
+      console.log("║  ✅ COMPLETED:                            ║");
+      done.forEach((t) => {
+        const line = `     [${t.id}] ${t.title}`.slice(0, 41).padEnd(41);
+        console.log(`║  ${line}║`);
+      });
+    }
+    if (pending.length > 0) {
+      console.log("║  🕐 PENDING:                              ║");
+      pending.forEach((t) => {
+        const line = `     [${t.id}] ${t.title}`.slice(0, 41).padEnd(41);
+        console.log(`║  ${line}║`);
+      });
+    }
+
+    console.log("╚══════════════════════════════════════════╝\n");
+  }
+
   // Remove a task by ID
   removeTask(id) {
     const index = this.tasks.findIndex((t) => t.id === id);
@@ -294,3 +385,24 @@ myList.updateDescription(99, "This task does not exist");
 console.log("\n✅ Confirming updated descriptions:\n");
 myList.identifyTask(1);
 myList.identifyTask(4);
+
+// =============================================
+//      COMPLETION STATUS DEMO
+// =============================================
+
+console.log("📊 Testing completion status...\n");
+
+// Check status of individual tasks
+myList.getStatus(1);   // already completed
+myList.getStatus(4);   // pending
+myList.getStatus(99);  // non-existent
+
+// Change statuses
+myList.setStatus(4,  "completed");   // mark pending → completed
+myList.setStatus(1,  "pending");     // revert completed → pending
+myList.setStatus(5,  "completed");   // mark another as completed
+myList.setStatus(5,  "completed");   // already completed — should warn
+myList.setStatus(3,  "invalid");     // bad status — should error
+
+// Full summary
+myList.statusSummary();
