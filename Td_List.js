@@ -593,6 +593,51 @@ class ToDoList {
     return true;
   }
 
+  // Get the creation date of a specific task by ID
+  getCreationDate(id) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return null;
+    }
+
+    console.log(`\n📅 Creation Date for Task [${task.id}]`);
+    console.log(`   Title      : ${task.title}`);
+    console.log(`   Created at : ${task.createdAt}`);
+
+    return task.createdAt;
+  }
+
+  // Show all tasks sorted by creation date (oldest first by default)
+  showCreationDates(order = "asc") {
+    if (this.tasks.length === 0) {
+      console.log("⚠️  No tasks to display.");
+      return;
+    }
+
+    const sorted = [...this.tasks].sort((a, b) => {
+      const dateA = new Date(a.createdAt);
+      const dateB = new Date(b.createdAt);
+      return order === "desc" ? dateB - dateA : dateA - dateB;
+    });
+
+    const label = order === "desc" ? "Newest First" : "Oldest First";
+    console.log(`\n┌─────────────────────────────────────────┐`);
+    console.log(`│       📅 TASKS BY CREATION DATE           │`);
+    console.log(`│       (${label.padEnd(32)}│`);
+    console.log(`├─────────────────────────────────────────┤`);
+
+    sorted.forEach((t, i) => {
+      const status = t.completed ? "✔" : "○";
+      const badge  = t.priority === "high" ? "🔴" : t.priority === "low" ? "🟢" : "🟡";
+      const num    = `${i + 1}.`.padEnd(3);
+      console.log(`│  ${num} ${badge} ${status} [${t.id}] ${t.title.slice(0, 22).padEnd(22)} │`);
+      console.log(`│       📅 ${t.createdAt.padEnd(31)} │`);
+    });
+
+    console.log(`└─────────────────────────────────────────┘\n`);
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -1036,3 +1081,20 @@ myList.editTask(99, { title: "Ghost task" });
 // Confirm changes
 myList.identifyTask(13);
 myList.identifyTask(14);
+
+// =============================================
+//        CREATION DATE DEMO
+// =============================================
+
+console.log("📅 Testing creation date functions...\n");
+
+// Get creation date of specific tasks
+myList.getCreationDate(1);
+myList.getCreationDate(13);
+myList.getCreationDate(99);  // non-existent
+
+// Show all tasks sorted by creation date oldest first
+myList.showCreationDates();
+
+// Show newest first
+myList.showCreationDates("desc");
