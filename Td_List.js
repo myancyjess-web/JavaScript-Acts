@@ -361,6 +361,69 @@ class ToDoList {
     return completed.length;
   }
 
+  // Update the priority of an existing task by ID
+  updatePriority(id, newPriority) {
+    const validPriorities = ["low", "normal", "high"];
+
+    if (!validPriorities.includes(newPriority)) {
+      console.log(`❌ Invalid priority "${newPriority}". Use "low", "normal", or "high".`);
+      return false;
+    }
+
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return false;
+    }
+
+    if (task.priority === newPriority) {
+      console.log(`⚠️  Task [${task.id}] "${task.title}" is already set to "${newPriority}" priority.`);
+      return false;
+    }
+
+    const oldPriority = task.priority;
+    task.priority = newPriority;
+
+    const badge = newPriority === "high" ? "🔴" : newPriority === "low" ? "🟢" : "🟡";
+    console.log(`${badge} Priority updated for [${task.id}] "${task.title}"`);
+    console.log(`   Before : ${oldPriority.toUpperCase()}`);
+    console.log(`   After  : ${newPriority.toUpperCase()}`);
+
+    return true;
+  }
+
+  // Show all tasks grouped by priority level
+  showByPriority() {
+    const high   = this.tasks.filter((t) => t.priority === "high");
+    const normal = this.tasks.filter((t) => t.priority === "normal");
+    const low    = this.tasks.filter((t) => t.priority === "low");
+
+    console.log("\n╔══════════════════════════════════════════╗");
+    console.log("║          🎯 TASKS BY PRIORITY             ║");
+    console.log("╠══════════════════════════════════════════╣");
+
+    const printGroup = (label, badge, tasks) => {
+      console.log(`║ ${badge} ${label} (${tasks.length})`.padEnd(43) + "║");
+      if (tasks.length === 0) {
+        console.log("║    — none —                              ║");
+      } else {
+        tasks.forEach((t) => {
+          const status = t.completed ? "✔" : "○";
+          const line   = `  ${status} [${t.id}] ${t.title}`.slice(0, 41).padEnd(41);
+          console.log(`║ ${line}║`);
+        });
+      }
+      console.log("╠══════════════════════════════════════════╣");
+    };
+
+    printGroup("HIGH PRIORITY",   "🔴", high);
+    printGroup("NORMAL PRIORITY", "🟡", normal);
+    printGroup("LOW PRIORITY",    "🟢", low);
+
+    console.log(`║  Total: ${this.tasks.length}`.padEnd(43) + "║");
+    console.log("╚══════════════════════════════════════════╝\n");
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -704,3 +767,24 @@ myList.completedCount();
 myList.completeTask(myList.tasks.find((t) => !t.completed).id);
 console.log("After completing one more task:");
 myList.completedCount();
+
+// =============================================
+//        TASK PRIORITY DEMO
+// =============================================
+
+console.log("🎯 Testing task priority functions...\n");
+
+// View tasks grouped by priority
+myList.showByPriority();
+
+// Update priorities
+myList.updatePriority(6,  "high");     // normal → high
+myList.updatePriority(13, "low");      // normal → low
+myList.updatePriority(14, "high");     // low → high
+myList.updatePriority(13, "low");      // already low — should warn
+myList.updatePriority(99, "high");     // non-existent — should error
+myList.updatePriority(6,  "extreme"); // invalid value — should error
+
+// View updated priority grouping
+console.log("\nAfter priority updates:");
+myList.showByPriority();
