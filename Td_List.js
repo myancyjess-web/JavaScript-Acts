@@ -327,6 +327,40 @@ class ToDoList {
     return pending.length;
   }
 
+  // Count and display only completed tasks
+  completedCount() {
+    const completed = this.tasks.filter((t) => t.completed);
+    const total     = this.tasks.length;
+    const pct       = total > 0 ? Math.round((completed.length / total) * 100) : 0;
+
+    console.log("\n┌─────────────────────────────────────────┐");
+    console.log("│         ✅ COMPLETED TASK COUNTER         │");
+    console.log("├─────────────────────────────────────────┤");
+    console.log(`│  Completed Tasks : ${String(completed.length).padEnd(21)}│`);
+    console.log(`│  Total Tasks     : ${String(total).padEnd(21)}│`);
+    console.log(`│  % of Total      : ${String(pct + "%").padEnd(21)}│`);
+    console.log("├─────────────────────────────────────────┤");
+
+    if (completed.length === 0) {
+      console.log("│  🕐 No tasks completed yet.               │");
+    } else {
+      completed.forEach((t) => {
+        const badge = t.priority === "high" ? "🔴"
+                    : t.priority === "low"  ? "🟢"
+                    : "🟡";
+        const completedAt = t.completedAt ? `  ✔ ${t.completedAt}` : "";
+        const titleLine   = `${badge} [${t.id}] ${t.title}`.slice(0, 40).padEnd(40);
+        const timeLine    = completedAt.slice(0, 40).padEnd(40);
+        console.log(`│  ${titleLine} │`);
+        if (completedAt) console.log(`│    ${timeLine}│`);
+      });
+    }
+
+    console.log("└─────────────────────────────────────────┘\n");
+
+    return completed.length;
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -656,3 +690,17 @@ myList.pendingCount();
 myList.completeTask(myList.tasks.find((t) => !t.completed).id);
 console.log("After completing one more task:");
 myList.pendingCount();
+
+// =============================================
+//      COMPLETED TASK COUNTER DEMO
+// =============================================
+
+console.log("✅ Completed Task Counter...\n");
+
+// Show all completed tasks with timestamps
+myList.completedCount();
+
+// Complete another task and recheck
+myList.completeTask(myList.tasks.find((t) => !t.completed).id);
+console.log("After completing one more task:");
+myList.completedCount();
