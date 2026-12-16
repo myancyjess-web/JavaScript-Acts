@@ -533,6 +533,66 @@ class ToDoList {
     return results;
   }
 
+  // Edit any field(s) of an existing task by ID
+  editTask(id, updates) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return false;
+    }
+
+    if (!updates || typeof updates !== "object" || Object.keys(updates).length === 0) {
+      console.log("❌ Provide an object with at least one field to update.");
+      return false;
+    }
+
+    const validFields    = ["title", "description", "priority", "category"];
+    const validPriorities = ["low", "normal", "high"];
+    const applied        = [];
+    const skipped        = [];
+
+    validFields.forEach((field) => {
+      if (!(field in updates)) return;
+
+      const newVal = updates[field];
+
+      // Validate
+      if (typeof newVal !== "string" || newVal.trim() === "") {
+        skipped.push(`${field} (empty value)`);
+        return;
+      }
+      if (field === "priority" && !validPriorities.includes(newVal.trim())) {
+        skipped.push(`priority ("${newVal}" is invalid — use low/normal/high)`);
+        return;
+      }
+
+      const oldVal   = task[field] || "—";
+      task[field]    = newVal.trim();
+      applied.push({ field, oldVal, newVal: task[field] });
+    });
+
+    // Reject unknown fields
+    Object.keys(updates).forEach((key) => {
+      if (!validFields.includes(key)) skipped.push(`${key} (unknown field)`);
+    });
+
+    if (applied.length === 0) {
+      console.log(`⚠️  No changes applied to task [${id}].`);
+      skipped.forEach((s) => console.log(`   ⛔ Skipped: ${s}`));
+      return false;
+    }
+
+    console.log(`\n✏️  Task [${task.id}] "${task.title}" updated:`);
+    applied.forEach(({ field, oldVal, newVal }) => {
+      console.log(`   ${field.padEnd(12)}: "${oldVal}"  →  "${newVal}"`);
+    });
+    if (skipped.length > 0) {
+      skipped.forEach((s) => console.log(`   ⛔ Skipped : ${s}`));
+    }
+
+    return true;
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -946,3 +1006,33 @@ myList.searchTask("vacation");
 
 // Search with empty string (should error)
 myList.searchTask("");
+
+// =============================================
+//        EDIT TASK DEMO
+// =============================================
+
+console.log("✏️  Testing editTask...\n");
+
+// Edit a single field
+myList.editTask(14, { title: "Update Docs" });
+
+// Edit multiple fields at once
+myList.editTask(13, {
+  title:       "Write Unit Tests",
+  description: "Cover auth and payment flows",
+  priority:    "high",
+  category:    "QA",
+});
+
+// Try an invalid priority
+myList.editTask(13, { priority: "urgent" });
+
+// Try an unknown field
+myList.editTask(13, { deadline: "2026-12-31" });
+
+// Try editing a non-existent task
+myList.editTask(99, { title: "Ghost task" });
+
+// Confirm changes
+myList.identifyTask(13);
+myList.identifyTask(14);
