@@ -424,6 +424,79 @@ class ToDoList {
     console.log("╚══════════════════════════════════════════╝\n");
   }
 
+  // Set or update a task's category
+  setCategory(id, category) {
+    if (!category || category.trim() === "") {
+      console.log("❌ Category cannot be empty.");
+      return false;
+    }
+
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return false;
+    }
+
+    const oldCategory = task.category || "Uncategorized";
+    task.category = category.trim();
+
+    console.log(`🏷️  Category set for [${task.id}] "${task.title}"`);
+    console.log(`   Before : ${oldCategory}`);
+    console.log(`   After  : ${task.category}`);
+
+    return true;
+  }
+
+  // Get the category of a specific task
+  getCategory(id) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return null;
+    }
+
+    const category = task.category || "Uncategorized";
+    console.log(`🏷️  [${task.id}] "${task.title}" → Category: ${category}`);
+    return category;
+  }
+
+  // Show all tasks grouped by category
+  showByCategory() {
+    const categoryMap = {};
+
+    this.tasks.forEach((t) => {
+      const cat = t.category || "Uncategorized";
+      if (!categoryMap[cat]) categoryMap[cat] = [];
+      categoryMap[cat].push(t);
+    });
+
+    const categories = Object.keys(categoryMap).sort();
+
+    console.log("\n╔══════════════════════════════════════════╗");
+    console.log("║          🏷️  TASKS BY CATEGORY            ║");
+    console.log("╠══════════════════════════════════════════╣");
+
+    if (categories.length === 0) {
+      console.log("║  No tasks available.                     ║");
+    } else {
+      categories.forEach((cat) => {
+        const tasks = categoryMap[cat];
+        console.log(`║ 📂 ${cat} (${tasks.length})`.padEnd(43) + "║");
+        tasks.forEach((t) => {
+          const status = t.completed ? "✔" : "○";
+          const badge  = t.priority === "high" ? "🔴"
+                       : t.priority === "low"  ? "🟢" : "🟡";
+          const line   = `  ${status} ${badge} [${t.id}] ${t.title}`.slice(0, 40).padEnd(40);
+          console.log(`║ ${line}║`);
+        });
+        console.log("╠══════════════════════════════════════════╣");
+      });
+    }
+
+    console.log(`║  Total: ${this.tasks.length}  |  Categories: ${categories.length}`.padEnd(43) + "║");
+    console.log("╚══════════════════════════════════════════╝\n");
+  }
+
   // Show all tasks
   showAll() {
     console.log("\n========== TO-DO LIST ==========");
@@ -788,3 +861,31 @@ myList.updatePriority(6,  "extreme"); // invalid value — should error
 // View updated priority grouping
 console.log("\nAfter priority updates:");
 myList.showByPriority();
+
+// =============================================
+//        TASK CATEGORIES DEMO
+// =============================================
+
+console.log("🏷️  Testing task categories...\n");
+
+// Assign categories to existing tasks
+myList.setCategory(1,  "Groceries");
+myList.setCategory(6,  "Entertainment");
+myList.setCategory(12, "Work");
+myList.setCategory(13, "Work");
+myList.setCategory(14, "Work");
+
+// Get category of a specific task
+myList.getCategory(12);
+myList.getCategory(99);  // non-existent
+
+// Try setting an empty category
+myList.setCategory(1, "");
+
+// View all tasks grouped by category
+myList.showByCategory();
+
+// Update a category
+myList.setCategory(6, "Personal");
+console.log("After updating category for task 6:");
+myList.showByCategory();
