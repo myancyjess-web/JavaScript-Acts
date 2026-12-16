@@ -115,6 +115,27 @@ class ToDoList {
     console.log("=================================\n");
   }
 
+  // Add or update the description of an existing task by ID
+  updateDescription(id, newDescription) {
+    if (!newDescription || newDescription.trim() === "") {
+      console.log("❌ Description cannot be empty.");
+      return;
+    }
+
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      console.log(`❌ No task found with ID: ${id}`);
+      return;
+    }
+
+    const oldDesc = task.description;
+    task.description = newDescription.trim();
+
+    console.log(`📝 Description updated for [${task.id}] "${task.title}"`);
+    console.log(`   Before : ${oldDesc}`);
+    console.log(`   After  : ${task.description}`);
+  }
+
   // Identify a task by ID — prints a full profile card for that task
   identifyTask(id) {
     const task = this.tasks.find((t) => t.id === id);
@@ -250,3 +271,26 @@ myList.identifyTask(1);   // completed task
 myList.identifyTask(8);   // high priority task
 myList.identifyTask(10);  // low priority task
 myList.identifyTask(99);  // non-existent task
+
+// =============================================
+//      TASK DESCRIPTION DEMO
+// =============================================
+
+console.log("📝 Updating task descriptions...\n");
+
+// Add descriptions to tasks that only have "No description"
+myList.updateDescription(1,  "Pick up fruits, vegetables, and milk");
+myList.updateDescription(4,  "Finish the JavaScript chapter on promises");
+myList.updateDescription(5,  "Vacuum and mop all rooms");
+myList.updateDescription(7,  "Catch up with John about the weekend plans");
+
+// Try updating with an empty description (should fail)
+myList.updateDescription(4, "");
+
+// Try updating a non-existent task
+myList.updateDescription(99, "This task does not exist");
+
+// Confirm updates via identifyTask
+console.log("\n✅ Confirming updated descriptions:\n");
+myList.identifyTask(1);
+myList.identifyTask(4);
