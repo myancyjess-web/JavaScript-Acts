@@ -4,14 +4,49 @@ class ToDoList {
     this.nextId = 1;
   }
 
-  // Add a new task
-  addTask(title) {
+  // Create and return a fully detailed task object (does NOT add it to the list yet)
+  createTask(title, description = "No description", priority = "normal") {
+    const validPriorities = ["low", "normal", "high"];
+    if (!title || title.trim() === "") {
+      console.log("❌ Cannot create task: title is required.");
+      return null;
+    }
+    if (!validPriorities.includes(priority)) {
+      console.log(`⚠️  Invalid priority "${priority}". Using "normal" instead.`);
+      priority = "normal";
+    }
     const task = {
       id: this.nextId++,
-      title: title,
+      title: title.trim(),
+      description: description.trim(),
+      priority: priority,
       completed: false,
       createdAt: new Date().toLocaleString(),
     };
+    console.log(`🛠️  Task created: [${task.id}] "${task.title}" | Priority: ${task.priority} | ${task.description}`);
+    return task;
+  }
+
+  // Add a task object (from createTask) or a plain title string to the list
+  addTask(input) {
+    let task;
+    if (typeof input === "string") {
+      // Plain title shortcut
+      task = {
+        id: this.nextId++,
+        title: input.trim(),
+        description: "No description",
+        priority: "normal",
+        completed: false,
+        createdAt: new Date().toLocaleString(),
+      };
+    } else if (input && typeof input === "object") {
+      // Already a task object from createTask()
+      task = input;
+    } else {
+      console.log("❌ addTask() requires a title string or a task object.");
+      return;
+    }
     this.tasks.push(task);
     console.log(`✅ Task added: [${task.id}] "${task.title}"`);
   }
@@ -96,13 +131,16 @@ class ToDoList {
       console.log("║  No tasks available.                     ║");
     } else {
       this.tasks.forEach((task) => {
-        const status  = task.completed ? "✔ Done  " : "○ Pending";
-        const idStr   = `[${task.id}]`.padEnd(4);
-        const title   = task.title.length > 20
+        const status   = task.completed ? "✔ Done  " : "○ Pending";
+        const idStr    = `[${task.id}]`.padEnd(4);
+        const title    = task.title.length > 20
           ? task.title.slice(0, 18) + ".."
           : task.title.padEnd(20);
-        const date    = task.createdAt;
-        console.log(`║  ${idStr} ${status} │ ${title} │ ${date}`.padEnd(43) + "║");
+        const priority = `[${(task.priority || "normal").toUpperCase()}]`.padEnd(8);
+        const desc     = (task.description || "No description").slice(0, 25).padEnd(25);
+        const date     = task.createdAt;
+        console.log(`║  ${idStr} ${status} │ ${priority} │ ${title} │ ${date}`.padEnd(43) + "║");
+        console.log(`║      📄 Desc: ${desc}`.padEnd(43) + "║");
       });
     }
 
@@ -149,4 +187,26 @@ myList.removeTask(2);
 myList.showAll();
 
 // Detailed display
+myList.display();
+
+// =============================================
+//        TASK CREATION FUNCTION DEMO
+// =============================================
+
+console.log("🛠️  Creating tasks with createTask()...\n");
+
+// Create detailed task objects first, then add them
+const task1 = myList.createTask("Buy new laptop", "Research and buy a dev laptop", "high");
+const task2 = myList.createTask("Write report",   "Monthly progress report",       "normal");
+const task3 = myList.createTask("Morning jog",    "30 min run in the park",        "low");
+const task4 = myList.createTask("",               "This should fail — no title");   // invalid
+const task5 = myList.createTask("Fix bug #42",    "Critical login issue",          "urgent"); // invalid priority
+
+// Add the valid ones to the list
+myList.addTask(task1);
+myList.addTask(task2);
+myList.addTask(task3);
+if (task5) myList.addTask(task5); // priority was corrected to "normal"
+
+// Display updated list
 myList.display();
