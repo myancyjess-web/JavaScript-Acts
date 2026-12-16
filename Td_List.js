@@ -211,15 +211,64 @@ class ToDoList {
     console.log("╚══════════════════════════════════════════╝\n");
   }
 
-  // Remove a task by ID
-  removeTask(id) {
+  // Delete a single task by ID — with full receipt
+  deleteTask(id) {
     const index = this.tasks.findIndex((t) => t.id === id);
+
     if (index === -1) {
-      console.log(`❌ Task with ID ${id} not found.`);
+      console.log(`❌ Cannot delete: no task found with ID ${id}.`);
+      return false;
+    }
+
+    const deleted = this.tasks.splice(index, 1)[0];
+
+    console.log(`🗑️  Task deleted!`);
+    console.log(`   ID          : ${deleted.id}`);
+    console.log(`   Title       : ${deleted.title}`);
+    console.log(`   Status      : ${deleted.completed ? "✔ Completed" : "○ Pending"}`);
+    console.log(`   Priority    : ${(deleted.priority || "normal").toUpperCase()}`);
+    console.log(`   Created at  : ${deleted.createdAt}`);
+
+    return true;
+  }
+
+  // Delete multiple tasks by an array of IDs
+  deleteMultiple(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      console.log("❌ Provide an array of task IDs to delete.");
       return;
     }
-    const removed = this.tasks.splice(index, 1)[0];
-    console.log(`🗑️  Task removed: [${removed.id}] "${removed.title}"`);
+
+    console.log(`\n🗑️  Deleting ${ids.length} task(s)...`);
+    let successCount = 0;
+    ids.forEach((id) => {
+      const ok = this.deleteTask(id);
+      if (ok) successCount++;
+    });
+    console.log(`\n✅ ${successCount} of ${ids.length} task(s) deleted.\n`);
+  }
+
+  // Delete all completed tasks at once
+  clearCompleted() {
+    const completed = this.tasks.filter((t) => t.completed);
+
+    if (completed.length === 0) {
+      console.log("⚠️  No completed tasks to clear.");
+      return;
+    }
+
+    this.tasks = this.tasks.filter((t) => !t.completed);
+
+    console.log(`\n🧹 Cleared ${completed.length} completed task(s):`);
+    completed.forEach((t) => {
+      console.log(`   🗑️  [${t.id}] "${t.title}"`);
+    });
+    console.log(`   ${this.tasks.length} task(s) remaining.\n`);
+  }
+
+  // Keep removeTask as an alias for backward compatibility
+  removeTask(id) {
+    return this.deleteTask(id);
   }
 
   // Show all tasks
@@ -491,3 +540,27 @@ myList.completeMultiple([8, 9, 11]);
 
 // Final status summary
 myList.statusSummary();
+
+// =============================================
+//        DELETE TASK DEMO
+// =============================================
+
+console.log("🗑️  Testing delete functions...\n");
+
+// Delete a single task
+myList.deleteTask(10);
+
+// Try deleting a non-existent task
+myList.deleteTask(99);
+
+// Delete multiple tasks at once
+myList.deleteMultiple([8, 9]);
+
+// Show list before clearing completed
+myList.showAll();
+
+// Clear all completed tasks
+myList.clearCompleted();
+
+// Final list after cleanup
+myList.showAll();
