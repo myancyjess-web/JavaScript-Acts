@@ -51,15 +51,73 @@ class ToDoList {
     console.log(`✅ Task added: [${task.id}] "${task.title}"`);
   }
 
-  // Mark a task as completed
+  // Mark a task as completed — with timestamp, guard, and receipt
   completeTask(id) {
     const task = this.tasks.find((t) => t.id === id);
+
     if (!task) {
       console.log(`❌ Task with ID ${id} not found.`);
+      return false;
+    }
+
+    if (task.completed) {
+      console.log(`⚠️  Task [${task.id}] "${task.title}" is already completed.`);
+      console.log(`   Completed at: ${task.completedAt}`);
+      return false;
+    }
+
+    task.completed   = true;
+    task.completedAt = new Date().toLocaleString();
+
+    console.log(`🎉 Task completed!`);
+    console.log(`   ID          : ${task.id}`);
+    console.log(`   Title       : ${task.title}`);
+    console.log(`   Priority    : ${(task.priority || "normal").toUpperCase()}`);
+    console.log(`   Completed at: ${task.completedAt}`);
+
+    return true;
+  }
+
+  // Reverse a completed task back to pending
+  uncompleteTask(id) {
+    const task = this.tasks.find((t) => t.id === id);
+
+    if (!task) {
+      console.log(`❌ Task with ID ${id} not found.`);
+      return false;
+    }
+
+    if (!task.completed) {
+      console.log(`⚠️  Task [${task.id}] "${task.title}" is already pending — nothing to undo.`);
+      return false;
+    }
+
+    const wasCompletedAt = task.completedAt;
+    task.completed   = false;
+    task.completedAt = null;
+
+    console.log(`🔄 Task reverted to pending.`);
+    console.log(`   ID            : ${task.id}`);
+    console.log(`   Title         : ${task.title}`);
+    console.log(`   Was completed : ${wasCompletedAt}`);
+
+    return true;
+  }
+
+  // Complete multiple tasks at once from an array of IDs
+  completeMultiple(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      console.log("❌ Provide an array of task IDs.");
       return;
     }
-    task.completed = true;
-    console.log(`🎉 Task completed: [${task.id}] "${task.title}"`);
+
+    console.log(`\n🎯 Completing ${ids.length} task(s)...`);
+    let successCount = 0;
+    ids.forEach((id) => {
+      const ok = this.completeTask(id);
+      if (ok) successCount++;
+    });
+    console.log(`\n✅ ${successCount} of ${ids.length} task(s) marked as completed.\n`);
   }
 
   // Set completion status of a task — "completed" or "pending"
@@ -405,4 +463,31 @@ myList.setStatus(5,  "completed");   // already completed — should warn
 myList.setStatus(3,  "invalid");     // bad status — should error
 
 // Full summary
+myList.statusSummary();
+
+// =============================================
+//      COMPLETE TASK FUNCTION DEMO
+// =============================================
+
+console.log("🎯 Testing completeTask, uncompleteTask, completeMultiple...\n");
+
+// Complete a single task
+myList.completeTask(7);
+
+// Try completing an already-completed task
+myList.completeTask(3);
+
+// Try completing a non-existent task
+myList.completeTask(99);
+
+// Revert a completed task back to pending
+myList.uncompleteTask(6);
+
+// Try reverting a task that is already pending
+myList.uncompleteTask(9);
+
+// Complete multiple tasks at once
+myList.completeMultiple([8, 9, 11]);
+
+// Final status summary
 myList.statusSummary();
